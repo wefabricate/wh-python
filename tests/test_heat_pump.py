@@ -36,6 +36,9 @@ def heat_pump(**fields) -> HeatPump:
         (138, None),
         (150, HeatPump.State.DHW),
         (200, HeatPump.State.DEFROSTING),
+        # counting down to a defrost while still heating at full speed
+        (202, HeatPump.State.HEATING),
+        (204, HeatPump.State.DEFROSTING),
         (239, HeatPump.State.DEFROSTING),
         (240, None),
         (1010, HeatPump.State.UPDATING),
@@ -108,6 +111,7 @@ def test_cooling_start_conditions_without_a_log():
     [
         # heat into the water is what heating is for, so the ratio is positive
         (70, 500, 2000, 4.0),
+        (202, 500, 2000, 4.0),
         (150, 500, 2000, 4.0),
         # heat out of the water is what cooling is for, so that is positive too
         (132, 521, -2671, pytest.approx(5.126, abs=0.001)),
