@@ -110,8 +110,14 @@ class HeatPump:
         CONTACT_SWITCH_OVER = 6
         THERMOSTAT_DISABLED = 7
 
+    # The state a heat pump reports in the minutes before a defrost starts. The
+    # compressor keeps running at full speed and heat still goes into the water,
+    # and the defrost is sometimes called off without happening. Weheat counts
+    # it as heating in its own minute and hour data, so it is reported as that.
+    PRE_DEFROST_STATE = 202
+
     # The numeric states the heat pump reports while cooling, and while defrosting.
-    DEFROST_STATES = frozenset({84, 90, 100, 110, 120, *range(200, 240)})
+    DEFROST_STATES = frozenset({84, 90, 100, 110, 120, *range(200, 240)}) - {PRE_DEFROST_STATE}
     COOLING_STATES = frozenset(state.value for state in CoolingState)
 
     # Bit masks of the conditions that must all be met before cooling can start.
@@ -410,7 +416,7 @@ class HeatPump:
             return self.State.OFFLINE
         if numeric_state == 40:
             return self.State.STANDBY
-        elif numeric_state == 70:
+        elif numeric_state in (70, self.PRE_DEFROST_STATE):
             return self.State.HEATING
         elif numeric_state == self.CoolingState.WATER_CHECK.value:
             return self.State.WATER_CHECK
